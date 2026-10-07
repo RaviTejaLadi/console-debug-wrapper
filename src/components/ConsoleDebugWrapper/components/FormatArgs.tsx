@@ -1,28 +1,27 @@
 import { memo, type ReactNode } from 'react';
 import { highlight, languages } from 'prismjs';
 import 'prismjs/components/prism-json';
-import 'prismjs/themes/prism-tomorrow.css';
 
 const FormatArgs = ({ args }: { args: any[] }) => {
   const formatSingleArg = (arg: any): ReactNode => {
     if (arg === null) {
-      return <span className="text-purple-500">null</span>;
+      return <span className="cdw-syn-keyword">null</span>;
     }
 
     if (arg === undefined) {
-      return <span className="text-purple-500">undefined</span>;
+      return <span className="cdw-syn-keyword">undefined</span>;
     }
 
     if (typeof arg === 'string') {
-      return <span className="text-green-500">"{arg}"</span>;
+      return <span className="cdw-syn-string">"{arg}"</span>;
     }
 
     if (typeof arg === 'number') {
-      return <span className="text-blue-500">{arg}</span>;
+      return <span className="cdw-syn-number">{arg}</span>;
     }
 
     if (typeof arg === 'boolean') {
-      return <span className="text-purple-500">{arg.toString()}</span>;
+      return <span className="cdw-syn-keyword">{arg.toString()}</span>;
     }
 
     if (Array.isArray(arg)) {
@@ -44,10 +43,10 @@ const FormatArgs = ({ args }: { args: any[] }) => {
       try {
         const jsonString = JSON.stringify(arg, null, 2);
         const html = highlight(jsonString, languages.json, 'json');
-        return <pre className="bg-muted p-2 rounded text-xs" dangerouslySetInnerHTML={{ __html: html }} />;
+        return <pre className="cdw-json overflow-x-auto rounded-md border border-border p-2.5 text-xs leading-relaxed" dangerouslySetInnerHTML={{ __html: html }} />;
       } catch (e) {
         console.log(e);
-        return <span className="text-red-500">[Non-serializable object]</span>;
+        return <span className="cdw-syn-error">[Non-serializable object]</span>;
       }
     }
 

@@ -5,11 +5,12 @@
     "emitDeclarationOnly": true,
     "outDir": "dist",
     "declaration": true,
-    "declarationMap": true
+    "declarationMap": true,
+    "allowImportingTsExtensions": false
   },
   "include": [
-    "src/components/ConsoleDebugWrapper/index.ts",
-    "src/components/ConsoleDebugWrapper/types/console-config.ts",
-    "src/components/ConsoleDebugWrapper/types/console-entry.ts"
+    "src/components/ConsoleDebugWrapper",
+    "src/components/ui",
+    "src/lib/utils.ts"
   ]
 }

@@ -12,23 +12,42 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import type { ConsoleEntry } from "../types/console-entry";
 import type { ConsoleConfig } from "../types/console-config";
+import { cn } from "@/lib/utils";
+import {
+  consoleThemeClass,
+  readStoredTheme,
+  storeTheme,
+} from "../utils/consoleTheme";
+import { isDebugRuntime } from "../utils/isDebugRuntime";
+import "../console-theme.css";
 
-// Check if we're in development mode
-const isDevelopment = import.meta.env.DEV;
+export interface ConsoleDebugWrapperProps {
+  children: React.ReactNode;
+  /**
+   * Show the debug console.
+   * When omitted, the console is shown on localhost and hidden on public hosts.
+   */
+  enabled?: boolean;
+  /** Initial console settings. The in-panel controls can still change them later. */
+  defaultConfig?: Partial<ConsoleConfig>;
+}
 
-const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
+const ConsoleDebugWrapper: React.FC<ConsoleDebugWrapperProps> = ({
   children,
+  enabled,
+  defaultConfig,
 }) => {
+  const active = enabled ?? isDebugRuntime();
   const [logs, setLogs] = useState<ConsoleEntry[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [config, setConfig] = useState<ConsoleConfig>({
-    maxLogs: 1000,
-    autoScroll: true,
-    showTimestamp: true,
-    showStackTrace: true,
-    theme: "dark",
-  });
+  const [config, setConfig] = useState<ConsoleConfig>(() => ({
+    maxLogs: defaultConfig?.maxLogs ?? 1000,
+    autoScroll: defaultConfig?.autoScroll ?? true,
+    showTimestamp: defaultConfig?.showTimestamp ?? true,
+    showStackTrace: defaultConfig?.showStackTrace ?? true,
+    theme: defaultConfig?.theme ?? readStoredTheme(),
+  }));
   const showStackTraceRef = useRef<boolean>(true);
   const maxLogsRef = useRef<number>(1000);
   const seenIdsRef = useRef<Set<string>>(new Set());
@@ -41,7 +60,7 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
 
   // Subscribe to global console interceptor (once)
   useEffect(() => {
-    if (!isDevelopment) return;
+    if (!active) return;
 
     const unsubscribe = consoleInterceptor.subscribe((entry) => {
       // Skip duplicates by id (handles buffer replay and re-subscribes)
@@ -67,7 +86,7 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
     return () => {
       unsubscribe();
     };
-  }, []);
+  }, [active]);
 
   // Clear all logs
   const clearLogs = () => {
@@ -77,7 +96,11 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
 
   // Handle config changes
   const handleConfigChange = (newConfig: Partial<ConsoleConfig>) => {
-    setConfig((prev) => ({ ...prev, ...newConfig }));
+    setConfig((prev) => {
+      const next = { ...prev, ...newConfig };
+      if (newConfig.theme) storeTheme(next.theme);
+      return next;
+    });
   };
 
   // Handle copy all logs
@@ -112,8 +135,7 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
     linkElement.click();
   };
 
-  // If not in development, don't render debug UI
-  if (!isDevelopment) {
+  if (!active) {
     return <>{children}</>;
   }
 
@@ -132,21 +154,25 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
       {children}
 
       {/* Debug Console Floating Button */}
-      <div className="fixed bottom-4 right-4 z-50">
+      <div className={cn("fixed bottom-4 right-4 z-50", consoleThemeClass(config.theme))}>
         <Popover open={isOpen} onOpenChange={setIsOpen}>
           <PopoverTrigger asChild>
             <Button
-              className="shadow-lg hover:shadow-xl transition-all duration-200 bg-primary hover:bg-primary/90 text-primary-foreground group"
+              className="cdw-trigger h-11 rounded-full px-4 transition-transform hover:-translate-y-0.5"
               size="lg"
               title="Open Console (Press ` to toggle)"
             >
               <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                <span className="font-medium">Console</span>
+                <Terminal className="size-4" />
+                <span className="font-medium tracking-tight">Console</span>
                 {logs.length > 0 && (
                   <Badge
-                    variant="secondary"
-                    className="ml-2 px-2 py-1 bg-background text-foreground border-border animate-pulse"
+                    className={cn(
+                      "ml-0.5 h-5 min-w-5 border-0 px-1.5 font-mono text-[11px]",
+                      logs.some((entry) => entry.level === "error")
+                        ? "cdw-count-error"
+                        : "cdw-count"
+                    )}
                   >
                     {logs.length}
                   </Badge>
@@ -156,7 +182,10 @@ const ConsoleDebugWrapper: React.FC<{ children: React.ReactNode }> = ({
           </PopoverTrigger>
 
           <PopoverContent
-            className="w-[85vw] h-[85vh] max-w-6xl p-0 border-0 shadow-2xl"
+            className={cn(
+              consoleThemeClass(config.theme),
+              "h-[85vh] w-[85vw] max-w-6xl border-0 bg-transparent p-0 shadow-none"
+            )}
             side="top"
             sideOffset={10}
             align="end"

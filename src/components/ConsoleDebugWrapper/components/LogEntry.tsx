@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import type { ConsoleEntry } from '../types/console-entry';
 import { getLogIcon } from '../utils/getLogIcon';
 import EnhancedFormatArgs from './EnhancedFormatArgs';
+import { logBadgeClass, logRowClass } from '../utils/consoleTheme';
 
 interface LogEntryProps {
   entry: ConsoleEntry;
@@ -26,21 +27,6 @@ const LogEntry: React.FC<LogEntryProps> = ({
   const [isStackTraceExpanded, setIsStackTraceExpanded] = useState(false);
   const hasStackTrace = entry.stack && showStackTrace;
 
-  const getLogLevelColor = (level: string) => {
-    switch (level) {
-      case 'error':
-        return 'text-red-500 bg-red-50 border-red-200';
-      case 'warn':
-        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
-      case 'info':
-        return 'text-blue-600 bg-blue-50 border-blue-200';
-      case 'debug':
-        return 'text-purple-600 bg-purple-50 border-purple-200';
-      default:
-        return 'text-gray-600 bg-gray-50 border-gray-200';
-    }
-  };
-
   const formatTimestamp = (timestamp: Date) => {
     return timestamp.toLocaleTimeString('en-US', {
       hour12: false,
@@ -52,92 +38,84 @@ const LogEntry: React.FC<LogEntryProps> = ({
   };
 
   return (
-    <div className={`group ${getLogLevelColor(entry.level)} rounded-lg m-2 hover:shadow-sm transition-all duration-150`}>
-      <div className="flex items-start gap-2 p-2 rounded-lg bg-background/80 ">
-        {/* Log Level Icon and Expand Button */}
-        <div className="flex items-center gap-1 flex-shrink-0">
+    <div className={`group ${logRowClass(entry.level)} transition-colors`}>
+      <div className="flex items-start gap-2.5 px-3 py-2">
+        <div className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
           {hasStackTrace && onToggleExpand ? (
             <Button
               variant="ghost"
               size="sm"
               onClick={onToggleExpand}
-              className="h-4 w-4 p-0 hover:bg-transparent"
+              className="size-4 p-0 hover:bg-transparent"
             >
               {isExpanded ? (
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="size-3.5" />
               ) : (
-                <ChevronRight className="w-3 h-3" />
+                <ChevronRight className="size-3.5" />
               )}
             </Button>
           ) : (
-            <div className="w-4 h-4 flex items-center justify-center">
-              {getLogIcon(entry.level)}
-            </div>
+            getLogIcon(entry.level)
           )}
         </div>
 
-        {/* Main Content */}
-        <div className="flex-1 min-w-0">
-          {/* Header Row */}
-          <div className="flex items-center justify-between gap-2 mb-1">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <Badge
                 variant="outline"
-                className={`text-xs px-2 py-0.5 font-mono ${getLogLevelColor(entry.level)}`}
+                className={`h-5 px-1.5 font-mono text-[10px] tracking-wide ${logBadgeClass(entry.level)}`}
               >
                 {entry.level.toUpperCase()}
               </Badge>
-              
+
               {showTimestamp && (
-                <span className="text-xs text-muted-foreground font-mono">
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
                   {formatTimestamp(entry.timestamp)}
                 </span>
               )}
 
               {entry.method && (
-                <span className="text-xs text-muted-foreground font-mono">
+                <span className="truncate font-mono text-[11px] text-muted-foreground">
                   {entry.method}()
                 </span>
               )}
             </div>
 
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onCopy(entry)}
-                className="h-6 w-6 p-0 hover:bg-muted"
-              >
-                <Copy className="w-3 h-3" />
-              </Button>
-            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCopy(entry)}
+              className="size-6 p-0 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+              title="Copy log"
+            >
+              <Copy className="size-3.5" />
+            </Button>
           </div>
 
-          {/* Log Content */}
-          <div className="font-mono">
+          <div className="font-mono text-foreground">
             <EnhancedFormatArgs args={entry.args} />
           </div>
 
-          {/* Stack Trace */}
           {hasStackTrace && isExpanded && (
-            <div className="mt-2 border-t border-border/50 pt-2">
+            <div className="mt-2 border-t border-border/70 pt-2">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsStackTraceExpanded(!isStackTraceExpanded)}
-                className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground mb-2"
+                className="mb-2 h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
               >
-                <AlertCircle className="w-3 h-3 mr-1" />
-                Stack Trace
+                <AlertCircle className="size-3.5" />
+                Stack trace
                 {isStackTraceExpanded ? (
-                  <ChevronDown className="w-3 h-3 ml-1" />
+                  <ChevronDown className="size-3.5" />
                 ) : (
-                  <ChevronRight className="w-3 h-3 ml-1" />
+                  <ChevronRight className="size-3.5" />
                 )}
               </Button>
-              
+
               {isStackTraceExpanded && (
-                <pre className="text-xs text-muted-foreground bg-muted/50 p-2 rounded border font-mono whitespace-pre-wrap overflow-x-auto">
+                <pre className="overflow-x-auto whitespace-pre-wrap rounded-md border border-border bg-muted/70 p-2.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
                   {entry.stack}
                 </pre>
               )}

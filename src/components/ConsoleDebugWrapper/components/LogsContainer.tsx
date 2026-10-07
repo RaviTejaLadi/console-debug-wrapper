@@ -62,14 +62,17 @@ const LogsContainer: React.FC<LogsContainerProps> = ({
 
   if (filteredLogs.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
-        <div className="flex items-center gap-2 mb-2">
-          <Bug className="w-8 h-8 opacity-50" />
-          <Terminal className="w-6 h-6 opacity-30" />
+      <div className="flex h-full min-h-56 flex-col items-center justify-center gap-2 px-6 text-center text-muted-foreground">
+        <div className="mb-1 flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          {searchTerm || filter !== 'all' ? (
+            <Terminal className="size-5" />
+          ) : (
+            <Bug className="size-5" />
+          )}
         </div>
-        <p className="text-sm font-medium">No console logs found</p>
-        <p className="text-xs text-center max-w-xs">
-          {searchTerm || filter !== 'all' 
+        <p className="text-sm font-medium text-foreground">No console logs found</p>
+        <p className="max-w-xs text-xs leading-relaxed">
+          {searchTerm || filter !== 'all'
             ? 'Try adjusting your search or filter criteria'
             : 'Try console.log("Hello") in your code to see logs here'
           }
@@ -80,27 +83,21 @@ const LogsContainer: React.FC<LogsContainerProps> = ({
 
   return (
     <ScrollArea ref={scrollAreaRef} className="h-full w-full">
-      <div className="space-y-0">
-        {filteredLogs.map((entry, index) => {
+      <div>
+        {filteredLogs.map((entry) => {
           const hasStackTrace = entry.stack && showStackTrace;
           const isExpanded = expandedEntries.has(entry.id);
-          
+
           return (
-            <div key={entry.id} className="relative">
-              <LogEntry
-                entry={entry}
-                showTimestamp={showTimestamp}
-                showStackTrace={showStackTrace}
-                onCopy={onCopyLog}
-                isExpanded={isExpanded}
-                onToggleExpand={hasStackTrace ? () => toggleExpanded(entry.id) : undefined}
-              />
-              
-              {/* Separator between entries */}
-              {index < filteredLogs.length - 1 && (
-                <div className="h-px bg-border/30 mx-2" />
-              )}
-            </div>
+            <LogEntry
+              key={entry.id}
+              entry={entry}
+              showTimestamp={showTimestamp}
+              showStackTrace={showStackTrace}
+              onCopy={onCopyLog}
+              isExpanded={isExpanded}
+              onToggleExpand={hasStackTrace ? () => toggleExpanded(entry.id) : undefined}
+            />
           );
         })}
       </div>

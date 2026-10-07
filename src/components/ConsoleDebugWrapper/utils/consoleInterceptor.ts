@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { ConsoleEntry } from '../types/console-entry';
+import { isDebugRuntime } from './isDebugRuntime';
 
 type Listener = (entry: ConsoleEntry) => void;
 
@@ -42,6 +43,11 @@ class ConsoleInterceptor {
       'dir',
       'dirxml',
       'assert',
+      'count',
+      'countReset',
+      'time',
+      'timeEnd',
+      'timeLog',
     ] as const;
 
     const wrap = (method: (typeof methodsToCapture)[number]) => {
@@ -73,12 +79,6 @@ class ConsoleInterceptor {
     };
 
     methodsToCapture.forEach((method) => wrap(method));
-
-    // Forward time/timeEnd without logging entries (just preserve behavior)
-    ['time', 'timeEnd', 'timeLog'].forEach((method) => {
-      this.original[method] = (console as any)[method];
-      (console as any)[method] = (...args: any[]) => (this.original[method] as any)?.apply(console, args);
-    });
 
     // Global error handlers
     if (typeof window !== 'undefined') {
@@ -156,8 +156,10 @@ class ConsoleInterceptor {
 }
 
 export const consoleInterceptor = new ConsoleInterceptor();
-// Eagerly initialize in development to capture earliest logs
-if (import.meta.env?.DEV) {
+
+// Capture logs that fire before React paints. Public hosts stay untouched
+// until a consumer explicitly enables the console.
+if (isDebugRuntime()) {
   consoleInterceptor.ensureInitialized();
 }
 

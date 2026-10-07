@@ -74,7 +74,7 @@ const DebugConsolePanel: React.FC<DebugConsolePanelProps> = ({
 
   return (
     <>
-      <div className="flex flex-col h-full bg-background border border-border rounded-lg shadow-lg">
+      <div className="cdw-shell flex h-full flex-col overflow-hidden rounded-xl">
         <DebugConsoleHeader
           isCollapsed={isCollapsed}
           onToggleCollapse={onToggleCollapse}
@@ -114,7 +114,7 @@ const DebugConsolePanel: React.FC<DebugConsolePanelProps> = ({
       )}
       </div>
 
-      <HelpPanel isOpen={showHelp} onClose={() => setShowHelp(false)} />
+      <HelpPanel isOpen={showHelp} onClose={() => setShowHelp(false)} theme={config.theme} />
     </>
   );
 };

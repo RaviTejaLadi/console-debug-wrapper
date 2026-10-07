@@ -1,7 +1,6 @@
 import { memo, type ReactNode } from 'react';
 import { highlight, languages } from 'prismjs';
 import 'prismjs/components/prism-json';
-import 'prismjs/themes/prism-tomorrow.css';
 
 interface EnhancedFormatArgsProps {
   args: any[];
@@ -14,40 +13,40 @@ const EnhancedFormatArgs: React.FC<EnhancedFormatArgsProps> = ({ args, compact =
     const isMaxDepth = depth >= maxDepth;
 
     if (arg === null) {
-      return <span className="text-purple-500 font-semibold">null</span>;
+      return <span className="cdw-syn-keyword">null</span>;
     }
 
     if (arg === undefined) {
-      return <span className="text-purple-500 font-semibold">undefined</span>;
+      return <span className="cdw-syn-keyword">undefined</span>;
     }
 
     if (typeof arg === 'string') {
       return (
-        <span className="text-green-600">
+        <span className="cdw-syn-string">
           "{arg.length > 100 && !compact ? `${arg.substring(0, 100)}...` : arg}"
         </span>
       );
     }
 
     if (typeof arg === 'number') {
-      return <span className="text-blue-600 font-mono">{arg}</span>;
+      return <span className="cdw-syn-number">{arg}</span>;
     }
 
     if (typeof arg === 'boolean') {
-      return <span className="text-purple-500 font-semibold">{arg.toString()}</span>;
+      return <span className="cdw-syn-keyword">{arg.toString()}</span>;
     }
 
     if (typeof arg === 'function') {
-      return <span className="text-yellow-600 italic">[Function {arg.name || 'anonymous'}]</span>;
+      return <span className="cdw-syn-fn">[Function {arg.name || 'anonymous'}]</span>;
     }
 
     if (arg instanceof Date) {
-      return <span className="text-cyan-600">Date({arg.toISOString()})</span>;
+      return <span className="cdw-syn-date">Date({arg.toISOString()})</span>;
     }
 
     if (arg instanceof Error) {
       return (
-        <div className="text-red-600">
+        <div className="cdw-syn-error">
           <div className="font-semibold">Error: {arg.message}</div>
           {arg.stack && (
             <pre className="text-xs text-muted-foreground mt-1 whitespace-pre-wrap">
@@ -66,7 +65,7 @@ const EnhancedFormatArgs: React.FC<EnhancedFormatArgsProps> = ({ args, compact =
       if (isMaxDepth || compact) {
         return (
           <span className="text-muted-foreground">
-            Array({arg.length}) {!compact && <span className="text-xs">[{arg.slice(0, 3).map((item, i) => formatSingleArg(item, depth + 1)).join(', ')}{arg.length > 3 ? '...' : ''}]</span>}
+            Array({arg.length}) {!compact && <span className="text-xs">[{arg.slice(0, 3).map((item) => formatSingleArg(item, depth + 1)).join(', ')}{arg.length > 3 ? '...' : ''}]</span>}
           </span>
         );
       }
@@ -111,7 +110,7 @@ const EnhancedFormatArgs: React.FC<EnhancedFormatArgsProps> = ({ args, compact =
         const html = highlight(jsonString, languages.json, 'json');
         return (
           <pre 
-            className="bg-muted/50 p-2 rounded text-xs border overflow-x-auto" 
+            className="cdw-json overflow-x-auto rounded-md border border-border p-2.5 text-xs leading-relaxed" 
             dangerouslySetInnerHTML={{ __html: html }} 
           />
         );
@@ -121,7 +120,7 @@ const EnhancedFormatArgs: React.FC<EnhancedFormatArgsProps> = ({ args, compact =
             <span className="text-muted-foreground">{'{'}</span>
             {keys.slice(0, 5).map((key, i) => (
               <div key={key} className="ml-2 flex items-start gap-1">
-                <span className="text-blue-500 font-semibold">"{key}":</span>
+                <span className="cdw-syn-key">"{key}":</span>
                 <div className="flex-1">
                   {formatSingleArg(arg[key], depth + 1)}
                 </div>

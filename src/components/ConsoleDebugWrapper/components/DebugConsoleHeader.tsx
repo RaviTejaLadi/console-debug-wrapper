@@ -1,13 +1,14 @@
 import React from 'react';
-import { Bug, Settings, Download, Trash2, Copy, HelpCircle, ChevronUp, ChevronDown } from 'lucide-react';
+import { Bug, Settings, Download, Trash2, Copy, HelpCircle, ChevronUp, ChevronDown, Moon, Sun } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ConsoleConfig } from '../types/console-config';
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { consoleThemeClass } from '../utils/consoleTheme';
 
 interface DebugConsoleHeaderProps {
   isCollapsed: boolean;
@@ -35,24 +36,26 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
   filteredLogs,
 }) => {
   return (
-    <div className="flex items-center justify-between p-3 border-b border-border bg-muted/30">
-      <div className="flex items-center gap-3">
+    <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-3 py-2.5">
+      <div className="flex min-w-0 items-center gap-3">
         <div className="flex items-center gap-2">
-          <Bug className="w-5 h-5 text-primary" />
-          <span className="font-semibold text-sm">Console</span>
-          <Badge variant="secondary" className="text-xs px-2 py-0.5">
+          <span className="flex size-7 items-center justify-center rounded-md bg-foreground text-background">
+            <Bug className="size-3.5" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight">Console</span>
+          <Badge variant="secondary" className="h-5 px-1.5 font-mono text-[11px]">
             {filteredLogs}
           </Badge>
         </div>
-        
-        {totalLogs > 0 && (
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <span>Total: {totalLogs}</span>
-          </div>
+
+        {totalLogs > 0 && filteredLogs !== totalLogs && (
+          <span className="truncate text-xs text-muted-foreground">
+            {filteredLogs} of {totalLogs}
+          </span>
         )}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5">
         <Button
           variant="ghost"
           size="sm"
@@ -60,7 +63,7 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
           className="h-7 px-2 text-xs"
           disabled={filteredLogs === 0}
         >
-          <Copy className="w-3 h-3 mr-1" />
+          <Copy className="size-3.5" />
           Copy
         </Button>
 
@@ -71,7 +74,7 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
           className="h-7 px-2 text-xs"
           disabled={filteredLogs === 0}
         >
-          <Download className="w-3 h-3 mr-1" />
+          <Download className="size-3.5" />
           Export
         </Button>
 
@@ -82,8 +85,20 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
           className="h-7 px-2 text-xs text-destructive hover:text-destructive"
           disabled={totalLogs === 0}
         >
-          <Trash2 className="w-3 h-3 mr-1" />
+          <Trash2 className="size-3.5" />
           Clear
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() =>
+            onSettingsChange({ theme: config.theme === "dark" ? "light" : "dark" })
+          }
+          className="h-7 px-2"
+          title={config.theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          {config.theme === "dark" ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
         </Button>
 
         <Button
@@ -93,18 +108,22 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
           className="h-7 px-2"
           title="Show keyboard shortcuts"
         >
-          <HelpCircle className="w-3 h-3" />
+          <HelpCircle className="size-3.5" />
         </Button>
 
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-7 px-2">
-              <Settings className="w-3 h-3" />
+            <Button variant="ghost" size="sm" className="h-7 px-2" title="Console settings">
+              <Settings className="size-3.5" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-64 p-3 bg-background border-border" side="left" align="start">
-            <div className="space-y-3 ">
-              <h4 className="font-medium text-sm">Console Settings</h4>
+          <PopoverContent
+            className={cn(consoleThemeClass(config.theme), "w-72 p-4")}
+            side="left"
+            align="start"
+          >
+            <div className="space-y-3">
+              <h4 className="text-sm font-semibold tracking-tight">Console settings</h4>
               <SettingsPanel config={config} onConfigChange={onSettingsChange} />
             </div>
           </PopoverContent>
@@ -115,8 +134,9 @@ const DebugConsoleHeader: React.FC<DebugConsoleHeaderProps> = ({
           size="sm"
           onClick={onToggleCollapse}
           className="h-7 px-2"
+          title={isCollapsed ? "Expand console" : "Collapse console"}
         >
-          {isCollapsed ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+          {isCollapsed ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
         </Button>
       </div>
     </div>
@@ -130,63 +150,93 @@ const SettingsPanel: React.FC<{
   onConfigChange: (config: Partial<ConsoleConfig>) => void;
 }> = ({ config, onConfigChange }) => {
   return (
-    <Card className="p-4 border-none">
-      <CardContent className="space-y-4 p-0">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="auto-scroll" className="text-sm font-normal">
-            Auto-scroll
-          </Label>
-          <Switch
-            id="auto-scroll"
-            checked={config.autoScroll}
-            onCheckedChange={(checked) => onConfigChange({ autoScroll: checked })}
-          />
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <Label htmlFor="show-timestamps" className="text-sm font-normal">
-            Show timestamps
-          </Label>
-          <Switch
-            id="show-timestamps"
-            checked={config.showTimestamp}
-            onCheckedChange={(checked) => onConfigChange({ showTimestamp: checked })}
-          />
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <Label htmlFor="show-stack-traces" className="text-sm font-normal">
-            Show stack traces
-          </Label>
-          <Switch
-            id="show-stack-traces"
-            checked={config.showStackTrace}
-            onCheckedChange={(checked) => onConfigChange({ showStackTrace: checked })}
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="max-logs" className="text-sm font-normal">
-            Max logs
-          </Label>
-          <Select
-            value={config.maxLogs.toString()}
-            onValueChange={(value) => onConfigChange({ maxLogs: parseInt(value) })}
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <Label className="text-sm font-normal">Appearance</Label>
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onConfigChange({ theme: "light" })}
+            className={cn(
+              "h-8 text-xs",
+              config.theme === "light" && "cdw-theme-active"
+            )}
           >
-            <SelectTrigger id="max-logs" className="w-full">
-              <SelectValue placeholder="Select max logs" />
-            </SelectTrigger>
-            <SelectContent className='bg-background border-border'>
-              <SelectItem value="100">100</SelectItem>
-              <SelectItem value="200">200</SelectItem>
-              <SelectItem value="500">500</SelectItem>
-              <SelectItem value="1000">1000</SelectItem>
-              <SelectItem value="2000">2000</SelectItem>
-            </SelectContent>
-          </Select>
+            <Sun className="size-3.5" />
+            Light
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onConfigChange({ theme: "dark" })}
+            className={cn(
+              "h-8 text-xs",
+              config.theme === "dark" && "cdw-theme-active"
+            )}
+          >
+            <Moon className="size-3.5" />
+            Dark
+          </Button>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Label htmlFor="auto-scroll" className="text-sm font-normal">
+          Auto-scroll
+        </Label>
+        <Switch
+          id="auto-scroll"
+          checked={config.autoScroll}
+          onCheckedChange={(checked) => onConfigChange({ autoScroll: checked })}
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Label htmlFor="show-timestamps" className="text-sm font-normal">
+          Show timestamps
+        </Label>
+        <Switch
+          id="show-timestamps"
+          checked={config.showTimestamp}
+          onCheckedChange={(checked) => onConfigChange({ showTimestamp: checked })}
+        />
+      </div>
+
+      <div className="flex items-center justify-between">
+        <Label htmlFor="show-stack-traces" className="text-sm font-normal">
+          Show stack traces
+        </Label>
+        <Switch
+          id="show-stack-traces"
+          checked={config.showStackTrace}
+          onCheckedChange={(checked) => onConfigChange({ showStackTrace: checked })}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="max-logs" className="text-sm font-normal">
+          Max logs
+        </Label>
+        <Select
+          value={config.maxLogs.toString()}
+          onValueChange={(value) => onConfigChange({ maxLogs: parseInt(value) })}
+        >
+          <SelectTrigger id="max-logs" className="w-full">
+            <SelectValue placeholder="Select max logs" />
+          </SelectTrigger>
+          <SelectContent className={consoleThemeClass(config.theme)}>
+            <SelectItem value="100">100</SelectItem>
+            <SelectItem value="200">200</SelectItem>
+            <SelectItem value="500">500</SelectItem>
+            <SelectItem value="1000">1000</SelectItem>
+            <SelectItem value="2000">2000</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
   );
 };
 

@@ -1,8 +1,10 @@
 import React from 'react';
-import { Search, Filter, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { filterChipClass } from '../utils/consoleTheme';
 
 interface FilterBarProps {
   searchTerm: string;
@@ -22,68 +24,69 @@ const FilterBar: React.FC<FilterBarProps> = ({
   onClearFilters,
 }) => {
   const filters = [
-    { key: 'all', label: 'All', color: 'bg-gray-100 text-gray-800' },
-    { key: 'log', label: 'Log', color: 'bg-blue-100 text-blue-800' },
-    { key: 'error', label: 'Error', color: 'bg-red-100 text-red-800' },
-    { key: 'warn', label: 'Warn', color: 'bg-yellow-100 text-yellow-800' },
-    { key: 'info', label: 'Info', color: 'bg-green-100 text-green-800' },
-    { key: 'debug', label: 'Debug', color: 'bg-purple-100 text-purple-800' },
+    { key: 'all', label: 'All' },
+    { key: 'log', label: 'Log' },
+    { key: 'error', label: 'Error' },
+    { key: 'warn', label: 'Warn' },
+    { key: 'info', label: 'Info' },
+    { key: 'debug', label: 'Debug' },
   ];
 
   const hasActiveFilters = searchTerm || activeFilter !== 'all';
 
   return (
-    <div className="flex items-center gap-2 p-2 border-b border-border bg-muted/20">
-      <div className="relative flex-1">
-        <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 w-3 h-3 text-muted-foreground" />
+    <div className="flex flex-wrap items-center gap-2 border-b border-border bg-muted/25 px-3 py-2">
+      <div className="relative min-w-40 flex-1">
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Search logs..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-7 h-7 text-xs border-border focus:border-primary"
+          className="h-8 bg-background pl-8 text-xs"
         />
       </div>
 
-      <div className="flex items-center gap-1">
-        <Filter className="w-3 h-3 text-muted-foreground" />
-        <div className="flex items-center gap-1">
-          {filters.map((filter) => (
+      <div className="flex items-center gap-1 overflow-x-auto">
+        {filters.map((filter) => {
+          const isActive = activeFilter === filter.key;
+          return (
             <Button
               key={filter.key}
-              variant={activeFilter === filter.key ? 'default' : 'ghost'}
+              variant={isActive ? 'default' : 'outline'}
               size="sm"
               onClick={() => onFilterChange(filter.key)}
-              className={`h-6 px-2 text-xs ${
-                activeFilter === filter.key
-                  ? 'bg-primary text-primary-foreground'
-                  : 'hover:bg-muted'
-              }`}
+              className={cn(
+                "h-8 rounded-full px-2.5 text-xs",
+                !isActive && "bg-background hover:bg-muted"
+              )}
             >
               {filter.label}
               {logCounts[filter.key] > 0 && (
                 <Badge
                   variant="secondary"
-                  className={`ml-1 h-4 px-1 text-xs ${
-                    activeFilter === filter.key
-                      ? 'bg-primary-foreground/20 text-primary-foreground'
-                      : filter.color
-                  }`}
+                  className={cn(
+                    "h-4 min-w-4 border-0 px-1 font-mono text-[10px]",
+                    isActive
+                      ? "bg-primary-foreground/15 text-primary-foreground"
+                      : filterChipClass(filter.key)
+                  )}
                 >
                   {logCounts[filter.key]}
                 </Badge>
               )}
             </Button>
-          ))}
-        </div>
+          );
+        })}
 
         {hasActiveFilters && (
           <Button
             variant="ghost"
             size="sm"
             onClick={onClearFilters}
-            className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
+            className="h-8 rounded-full px-2 text-xs text-muted-foreground hover:text-foreground"
+            title="Clear filters"
           >
-            <X className="w-3 h-3" />
+            <X className="size-3.5" />
           </Button>
         )}
       </div>
