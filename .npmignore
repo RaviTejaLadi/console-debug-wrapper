@@ -1,20 +1,12 @@
-# Storybook
-/storybook-static
-/src/**/*.stories.*
-
-# Test files
-/src/**/*.test.*
-/src/**/*.spec.*
-
-# Local config
-.env.local
-.env.*.local
-
-# Vite
-.vite
-
-# TS build info
-*.tsbuildinfo
-
-# node_modules
+src
+tests
 node_modules
+.git
+.gitignore
+.npmignore
+eslint.config.js
+tsconfig.json
+tsconfig.build.json
+vite.config.ts
+vitest.config.ts
+*.log
